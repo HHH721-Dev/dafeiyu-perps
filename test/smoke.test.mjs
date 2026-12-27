@@ -191,7 +191,11 @@ test('strategy: warmup, trend direction, trend-EMA veto and funding filter', () 
   const shortSig = computeSignal(make(down), { fundingRate: -0.00001 }, s);
   assert.equal(shortSig.signal, -1);
   assert.equal(computeSignal(make(flat), {}, s).signal, 0);
-  assert.equal(computeSignal(make(up), { fundingRate: 0.00005 }, s).reason, 'funding_pays_long'); // 43.8% annualized: blocked, not extreme
+  // 0.00005/hour = 43.8% annualized: above the 30% block, below the 60% exit.
+  assert.equal(computeSignal(make(up), { fundingRate: 0.00005 }, s).reason, 'funding_pays_long');
+  assert.equal(computeSignal(make(down), { fundingRate: 0.00005 }, s).signal, -1, 'a short that receives funding is not blocked');
+  assert.equal(computeSignal(make(down), { fundingRate: -0.00005 }, s).reason, 'funding_pays_short');
+  assert.equal(computeSignal(make(up), { fundingRate: 0.0001 }, s).reason, 'funding_extreme'); // 87.6% annualized: exit
   assert.equal(computeSignal(make(up), { fundingRate: 0.001 }, s).reason, 'funding_extreme'); // 876% annualized: exit
   assert.equal(computeSignal(make(down), { fundingRate: 0.001 }, s).reason, 'funding_extreme');
   assert.ok(Math.abs(emaLast([1, 2, 3, 4], 3) - (2 * (2 / 4) + 3 * (2 / 4) + 4 * 0 + 1 * 0)) < 5);
