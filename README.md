@@ -4,6 +4,7 @@
 [![rank](https://make.fun/badge/predicted-perps-week-01/HHH721-Dev/dafeiyu-perps/rank.svg)](https://make.fun/bounty/predicted-perps-week-01)
 [![reward](https://make.fun/badge/predicted-perps-week-01/HHH721-Dev/dafeiyu-perps/reward.svg)](https://make.fun/bounty/predicted-perps-week-01)
 
+
 A 24/7 crypto perpetuals bot entry for make.fun bounty **predicted-perps-week-01** on predicted.gg
 (window `2026-12-26T23:48Z → 2027-01-02T23:48Z`). Node 22, no third-party dependencies.
 
@@ -49,7 +50,7 @@ node node/bind.mjs                # places the resting BTC-USD limit buy ($1, 0.
 node node/check.mjs               # PREDICTED.json validation, profile, window gates, tag audit
 ```
 
-The bind order carries `client_order_id = mf1:<40 base32 chars>` and never fills, so `out_of_class_fills` stays 0. The kit's own `starter/node/bind.mjs` takes the same env vars, computes the same nonce and is interchangeable — if you ran it, `node/bind.mjs` detects that order and writes the same file. Do not hand-edit `PREDICTED.json`.
+The bind order carries `client_order_id = mf1:<40 base32 chars>` and never fills, so `out_of_class_fills` stays 0. The kit's own `starter/node/bind.mjs` takes the same env vars and computes the same nonce and the same file — `node/bind.mjs` writes to the repo root directly, while the kit binder defaults to `../PREDICTED.json` relative to the current directory, so run it from inside `node/` or set `PREDICTED_OUT="$PWD/PREDICTED.json"`. If you ran the kit binder, `node/bind.mjs` detects that order and writes the same file. Do not hand-edit `PREDICTED.json`.
 
 ## 4. New repository, then run
 
@@ -87,14 +88,24 @@ node node/check.mjs --json    # same as JSON
 
 `check.mjs` is read-only. During the week expect `window_fills` to be a WARN until enough trades (or the fill guard) have happened; `FAIL` means something needs action (wrong key, early agent, pre-window fills, out-of-class fills, wrong tag prefix, placeholder `PREDICTED.json`).
 
-Before the deadline, from the kit directory:
+Before the deadline, from the unpacked kit directory (`KIT=.../predicted-perps-week-01-kit`), on the machine that recorded the build session:
 
 ```sh
-node cli/makefun.mjs bundle --session <this session id>   # check `--help` for the exact flags on your kit version
-node cli/makefun.mjs submit --competition predicted-perps-week-01 --help
+# 1. See which sessions bundle finds for the repo (writes nothing)
+node "$KIT/cli/makefun.mjs" bundle --repo /opt/perps-trend-guard --out /tmp/perps-bundle.tar.gz --dry-run
+# 2. Write the transcript bundle. Add --session <file> (repeatable) for any session discovery missed.
+node "$KIT/cli/makefun.mjs" bundle --repo /opt/perps-trend-guard --out /tmp/perps-bundle.tar.gz
+# 3. Run the site's own pre-submit checks locally
+node "$KIT/cli/makefun.mjs" check --kit "$KIT" --repo /opt/perps-trend-guard --commit "$SHA" --transcripts /tmp/perps-bundle.tar.gz
+# 4. Submit (signs the entry message with --keypair or the signer stored by `makefun login`)
+node "$KIT/cli/makefun.mjs" submit --competition predicted-perps-week-01 \
+  --repo-url https://github.com/<you>/<new-repo> --commit "$SHA" \
+  --bundle /tmp/perps-bundle.tar.gz --title "Perps Trend Guard" --keypair ~/.config/makefun-entry-wallet.json --json
+# 5. Read the verdict
+node "$KIT/cli/makefun.mjs" status --competition predicted-perps-week-01
 ```
 
-Upload **this** build session's transcripts only (not the old `transcripts.tar.gz`), point submit at the new repo/commit and the generated `PREDICTED.json`, and confirm the last submission is in before `2027-01-02T23:48Z`. The bot flattens at 23:35Z and exits on its own.
+`--source <dir>` can replace `--repo-url` (unsigned GitHub is then not needed; the CLI uploads a git bundle and the entry must be signed). Upload **this** build session's transcripts only (never the old `transcripts.tar.gz`), and confirm the last submission is in before `2027-01-02T23:48Z`. The bot flattens at 23:35Z and exits on its own.
 
 ## Environment variables
 
