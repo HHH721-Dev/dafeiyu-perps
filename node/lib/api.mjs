@@ -130,7 +130,8 @@ export class VenueApi {
   }
 
   getWindow(handle, { from, to }) {
-    const query = { from, to, class: 'crypto', instrument_type: 'perp' };
+    const iso = (v) => (v && typeof v === 'object' && typeof v.text === 'string') ? v.text : (v && typeof v.toISOString === 'function') ? v.toISOString() : v;
+    const query = { from: iso(from), to: iso(to), class: 'crypto', instrument_type: 'perp' };
     return this.request('GET', `/v1/agents/${encodeURIComponent(handle)}/window`, { query, maxAttempts: 2 });
   }
 
