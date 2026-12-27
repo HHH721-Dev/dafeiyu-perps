@@ -1,0 +1,19 @@
+{
+  "name": "perps-trend-guard",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Volatility-targeted 24/7 crypto perpetuals bot for predicted.gg (predicted-perps-week-01)",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "bot": "node node/bot.mjs",
+    "dry-run": "DRY_RUN=1 ONCE=1 node node/bot.mjs",
+    "check": "node node/check.mjs",
+    "bind": "node node/bind.mjs",
+    "profile": "node node/setup-profile.mjs",
+    "secret-scan": "node scripts/secret-scan.mjs"
+  }
+}

@@ -1,0 +1,13 @@
+# Secrets and local runtime state never belong in the repository.
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+keypair*.json
+.state/
+*.log
+npm-debug.log*
+node_modules/
+.DS_Store
+transcripts.tar.gz
